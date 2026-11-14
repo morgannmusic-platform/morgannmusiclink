@@ -389,6 +389,11 @@
             const contentContainer = document.getElementById("contentSectionContainer");
 
             const title = data.title || "Sans titre";
+
+            // Gestion de la version de la sortie entre parenthèses
+            const releaseVersion = data.versionLine || data.version_line || data.version || "";
+            const displayTitle = releaseVersion ? `${title} (${releaseVersion})` : title;
+
             const artistName = data.artistName || data.artist_name || "Artiste inconnu";
             const type = data.type || "Single";
             const genre = data.genre || data.primaryGenre || "Non renseigné";
@@ -397,15 +402,15 @@
             const coverUrlRaw = data.coverUrl || data.cover_url || "";
             const coverUrl = resolveFileUrl(coverUrlRaw);
 
-            document.title = `${title} - ${artistName} | Morgann Music CP`;
-            const shareDesc = `Écoutez "${title}" par ${artistName} sur Morgann Music CP.`;
+            document.title = `${displayTitle} - ${artistName} | Morgann Music CP`;
+            const shareDesc = `Écoutez "${displayTitle}" par ${artistName} sur Morgann Music CP.`;
             const shareImage = coverUrl || 'https://mm-cp.uk/assets/img/icons/sombre.png';
 
-            document.getElementById('metaOgTitle').setAttribute('content', `${title} - ${artistName}`);
+            document.getElementById('metaOgTitle').setAttribute('content', `${displayTitle} - ${artistName}`);
             document.getElementById('metaOgDesc').setAttribute('content', shareDesc);
             document.getElementById('metaOgImage').setAttribute('content', shareImage);
 
-            document.getElementById('metaTwitterTitle').setAttribute('content', `${title} - ${artistName}`);
+            document.getElementById('metaTwitterTitle').setAttribute('content', `${displayTitle} - ${artistName}`);
             document.getElementById('metaTwitterDesc').setAttribute('content', shareDesc);
             document.getElementById('metaTwitterImage').setAttribute('content', shareImage);
 
@@ -430,7 +435,7 @@
                 const defaultSchema = {
                     "@context": "https://schema.org",
                     "@type": "MusicAlbum",
-                    "name": title,
+                    "name": displayTitle,
                     "url": window.location.href,
                     "image": shareImage,
                     "description": shareDesc,
@@ -448,7 +453,6 @@
             const animatedCoverRaw = data.animatedCoverUrl || data.animatedCover || data.appleMotion11;
             const animatedCoverUrl = resolveFileUrl(animatedCoverRaw);
 
-            // Liste exhaustive de toutes les plateformes supportées
             const platformsConfig = [
                 { key: 'spotifyUrl', altKey: 'spotify_url', label: 'Spotify' },
                 { key: 'appleUrl', altKey: 'apple_url', label: 'Apple Music' },
@@ -489,7 +493,7 @@
                     ${animatedCoverUrl ? `<video src="${animatedCoverUrl}" autoplay loop muted playsinline preload="metadata" class="banner-video"></video>` : ''}
                 </div>
                 <div class="banner-overlay">
-                    <h1 class="release-title">${title}</h1>
+                    <h1 class="release-title">${displayTitle}</h1>
                     ${artistName ? `<a href="artiste.html?name=${encodeURIComponent(artistName)}" class="release-artist">${artistName}</a>` : ''}
                     <div class="platforms-links">
                         ${platformsHtml}
@@ -514,11 +518,16 @@
             if (Array.isArray(pistesGlobales) && pistesGlobales.length > 0) {
                 tracksItemsHtml = pistesGlobales.map((track, index) => {
                     let trackTitle = typeof track === 'object' ? (track.title || track.name || 'Piste ' + (index + 1)) : track;
+
+                    // Gestion de la version de la piste entre parenthèses
+                    let trackVersion = typeof track === 'object' ? (track.version || track.versionLine || track.version_line || "") : "";
+                    let fullTrackTitle = trackVersion ? `${trackTitle} (${trackVersion})` : trackTitle;
+
                     return `
                     <a href="${playBaseUrl}" target="_blank" rel="noopener noreferrer" class="track-item">
                         <div class="track-left">
                             <span class="track-num">${String(index + 1).padStart(2, '0')}</span>
-                            <span class="track-name">${trackTitle}</span>
+                            <span class="track-name">${fullTrackTitle}</span>
                         </div>
                         <button class="btn-track-action">Écouter</button>
                     </a>

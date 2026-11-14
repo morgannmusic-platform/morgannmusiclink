@@ -14,6 +14,9 @@
     <meta name="twitter:description" id="metaTwitterDesc" content="Découvrez le profil de l'artiste.">
     <meta name="twitter:image" id="metaTwitterImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
 
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Morgann Music Link">
+
     <!-- Emplacement pour l'injection du Schema JSON-LD -->
     <script type="application/ld+json" id="schemaOrgData"></script>
 
@@ -751,12 +754,19 @@
                 mainGrid.classList.add('hidden');
             }
 
-            // --- DERNIÈRE SORTIE (filtrée avec le statut 'direct') ---
-            const artistReleases = allReleases.filter(r =>
-                ((r.artistName && r.artistName.toLowerCase() === name.toLowerCase()) ||
-                    (r.artist_name && r.artist_name.toLowerCase() === name.toLowerCase())) &&
-                (r.status === 'direct' || r.statut === 'direct')
-            );
+            // --- DERNIÈRE SORTIE (filtrée avec le statut 'direct' et triée par release_date) ---
+            const artistReleases = allReleases
+                .filter(r =>
+                    ((r.artistName && r.artistName.toLowerCase() === name.toLowerCase()) ||
+                        (r.artist_name && r.artist_name.toLowerCase() === name.toLowerCase())) &&
+                    (r.status === 'direct' || r.statut === 'direct')
+                )
+                .sort((a, b) => {
+                    const dateA = new Date(a.release_date || a.releaseDate || 0);
+                    const dateB = new Date(b.release_date || b.releaseDate || 0);
+                    return dateB - dateA; // Plus récent en premier
+                });
+
             const latest = artistReleases.length > 0 ? artistReleases[0] : null;
 
             if (latest) {
