@@ -6,70 +6,86 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Morgann Music Link</title>
+    <meta name="description"
+        content="Morgann Music Link — Accédez directement aux artistes et dernières sorties distribuées par Morgann Music CP.">
 
-    <!-- Meta de base -->
-    <meta name="theme-color" content="#000c8e">
+    <meta name="theme-color" content="#eaeaff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#171734" media="(prefers-color-scheme: dark)">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-    <!-- CSS de base et CSS de la navbar -->
-    <link rel="stylesheet" href="/assets/css/index.css">
-    <link rel="stylesheet" href="/assets/css/navbar.css">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <style>
-        body,
-        header {
-            padding-top: env(safe-area-inset-top);
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/navbar.css">
+    <link rel="stylesheet" href="/assets/css/index.css">
 </head>
 
 <body>
-    <!-- Conteneur pour injecter la navbar automatiquement -->
     <div id="navbar-container"></div>
 
-    <!-- En-tête : Présentation de Morgann Music Link -->
-    <header class="mml-header">
-        <h1 class="mml-title">Morgann Music Link</h1>
-        <p class="mml-subtitle">Ton accès direct à l'univers.</p>
-    </header>
+    <main class="mml-wrapper">
+        <!-- En-tête éditorial compact -->
+        <header class="mml-header">
+            <div class="mml-header-left">
+                <span class="mml-badge">Morgann Music CP • Catalogue</span>
+                <h1 class="mml-title">Morgann Music Link</h1>
+                <p class="mml-subtitle">Ton accès direct aux artistes et sorties sur toutes les plateformes.</p>
+            </div>
+            <div class="mml-stats-pill" id="catalog-stats">
+                Chargement du catalogue...
+            </div>
+        </header>
 
-    <main class="mml-main-content">
-        <!-- Rangée 1 : Les 5 artistes avec le plus de sorties -->
-        <section class="mml-section" id="top-artistes-section">
-            <h2 class="section-heading">Top Artistes</h2>
+        <!-- Section 1 : Dernières Sorties (1 À la une + 4 en grille) -->
+        <section class="mml-section" id="dernieres-sorties-section">
+            <div class="section-header-row">
+                <h2 class="section-heading">Dernières Sorties</h2>
+                <span class="section-hint">Nouveautés streaming</span>
+            </div>
 
-            <!-- Le JS viendra injecter les 5 artistes ici -->
-            <div class="mml-grid" id="artistes-container">
-                <!-- Vide en dur : remplissage via l'API -->
+            <!-- Carte À la une (la plus récente) -->
+            <div id="featured-release-container">
+                <div class="featured-skeleton"></div>
+            </div>
+
+            <!-- Grille des 4 sorties suivantes -->
+            <div class="mml-releases-grid" id="sorties-container">
+                <div class="mml-card skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div></div>
+                <div class="mml-card skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div></div>
+                <div class="mml-card skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div></div>
+                <div class="mml-card skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div></div>
             </div>
         </section>
 
-        <!-- Séparateur visuel si besoin dans le CSS -->
-        <div class="simple-separator"></div>
+        <!-- Section 2 : Top Artistes (disposition horizontale en médaillons) -->
+        <section class="mml-section" id="top-artistes-section">
+            <div class="section-header-row">
+                <h2 class="section-heading">Top Artistes</h2>
+                <span class="section-hint">Classement par sorties</span>
+            </div>
 
-        <!-- Rangée 2 : Les 5 dernières sorties -->
-        <section class="mml-section" id="dernieres-sorties-section">
-            <h2 class="section-heading">Dernières Sorties</h2>
-
-            <!-- Le JS viendra injecter les 5 pochettes et titres ici -->
-            <div class="mml-grid" id="sorties-container">
-                <!-- Vide en dur : remplissage via l'API -->
+            <div class="mml-artists-row" id="artistes-container">
+                <div class="artist-pill-card skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-line"></div></div>
+                <div class="artist-pill-card skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-line"></div></div>
+                <div class="artist-pill-card skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-line"></div></div>
+                <div class="artist-pill-card skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-line"></div></div>
+                <div class="artist-pill-card skeleton-card"><div class="skeleton-avatar"></div><div class="skeleton-line"></div></div>
             </div>
         </section>
     </main>
 
-    <!-- Pied de page refait -->
     <footer class="mml-footer">
-        <p>Morgann Music © <span id="current-year"></span> Tous droits réservés.</p>
+        <p>Morgann Music Link © <span id="current-year"></span> — Tous droits réservés.</p>
     </footer>
 
-    <!-- Script automatique pour l'année du footer -->
     <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
     </script>
-
-    <!-- Scripts JS : Navbar et index -->
     <script src="/assets/js/navbar.js"></script>
     <script src="/assets/js/index.js"></script>
 </body>
