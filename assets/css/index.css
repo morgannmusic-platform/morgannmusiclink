@@ -40,6 +40,7 @@ body {
     padding-top: env(safe-area-inset-top);
     padding-bottom: 40px;
     overflow-x: hidden;
+            padding-top: 50px
 }
 
 .mml-wrapper {
@@ -47,7 +48,6 @@ body {
     width: 92%;
     max-width: 1180px;
     margin: 0 auto;
-    padding-top: 115px;
     display: flex;
     flex-direction: column;
     gap: 52px;
