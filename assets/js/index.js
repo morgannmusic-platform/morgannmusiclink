@@ -14,29 +14,25 @@ try {
 function saveColorCache() {
     try {
         localStorage.setItem(CACHE_COLORS_KEY, JSON.stringify(colorCache));
-    } catch (_) {}
+    } catch (_) { }
 }
 
 function resolveImageUrl(url) {
     if (!url) return "";
     const clean = url.trim();
     if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) {
-        if (clean.includes("stock.mm-cp.uk")) return clean;
-        if (!clean.includes(WORKER_URL)) {
-            return `${WORKER_URL}/api/proxy-download?url=${encodeURIComponent(clean)}`;
-        }
         return clean;
     }
     const cleanPath = clean.startsWith("/") ? clean : "/" + clean;
-    return `${WORKER_URL}${cleanPath.startsWith("/api/") ? cleanPath : "/api/files" + cleanPath}`;
+    return `${WORKER_URL}${cleanPath.startsWith("/api/") ? cleanPath : "/api/files/" + encodeURIComponent(cleanPath.replace(/^\//, ""))}`;
 }
 
 function getColorProbeUrl(resolvedUrl) {
     if (!resolvedUrl) return "";
-    if (resolvedUrl.includes("stock.mm-cp.uk") && !resolvedUrl.includes(WORKER_URL)) {
-        return `${WORKER_URL}/api/proxy-download?url=${encodeURIComponent(resolvedUrl)}`;
+    if (resolvedUrl.startsWith("data:") || resolvedUrl.startsWith(WORKER_URL)) {
+        return resolvedUrl;
     }
-    return resolvedUrl;
+    return `${WORKER_URL}/api/proxy-download?url=${encodeURIComponent(resolvedUrl)}`;
 }
 
 // Entre-deux équilibré : assez présent pour sublimer la pochette sans baver partout
@@ -407,7 +403,7 @@ async function initMmlHome() {
         if (cached) {
             renderHomeData(JSON.parse(cached));
         }
-    } catch (_) {}
+    } catch (_) { }
 
     try {
         const [artistsRes, releasesRes] = await Promise.all([

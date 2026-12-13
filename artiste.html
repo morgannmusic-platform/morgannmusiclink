@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artiste - Morgann Music CP</title>
-    <!-- Balises Open Graph / Twitter Card (mise à jour dynamique) -->
     <meta property="og:title" id="metaOgTitle" content="Artiste - Morgann Music CP">
     <meta property="og:description" id="metaOgDesc" content="Découvrez le profil de l'artiste.">
     <meta property="og:image" id="metaOgImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
@@ -17,7 +16,6 @@
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="Morgann Music Link">
 
-    <!-- Emplacement pour l'injection du Schema JSON-LD -->
     <script type="application/ld+json" id="schemaOrgData"></script>
 
     <link rel="stylesheet" href="/assets/css/navbar.css">
@@ -31,7 +29,7 @@
         }
 
         body {
-            background: var(--dynamic-bg);
+            background: linear-gradient(135deg, #eaeaff, #d5d8ff);
             color: #121212;
             min-height: 100vh;
             display: flex;
@@ -48,69 +46,59 @@
             flex-direction: column;
             align-items: center;
             padding-bottom: 60px;
+            position: relative;
         }
 
-        .header-section {
+        /* Bannière en arrière-plan qui se fond totalement dans le body sans aucune ligne de séparation */
+        .banner-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Bannière statique (aucun effet parallaxe) */
-        .banner-wrapper {
-            width: 100%;
-            height: 440px;
-            position: relative;
+            height: 460px;
             overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0) 100%);
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0) 100%);
         }
 
         .banner-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: brightness(0.95) !important;
-            transform: none !important;
-            -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
-            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
+            filter: brightness(0.88);
         }
 
-        .banner-overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            padding: 24px 20px 28px 20px;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            pointer-events: none;
+        .banner-img.is-fallback-blur {
+            transform: scale(1.3);
+            filter: blur(42px) saturate(1.4) brightness(0.8);
         }
 
-        /* En-tête éditorial horizontal si aucune bannière n'existe */
-        .profile-hero-section {
+        .hero-container {
             width: 100%;
             max-width: 1040px;
-            padding: 48px 24px 20px 24px;
+            padding: 150px 24px 28px 24px;
+            position: relative;
+            z-index: 2;
             display: flex;
-            flex-direction: row;
             align-items: center;
-            justify-content: flex-start;
-            gap: 32px;
-            text-align: left;
+            gap: 26px;
+        }
+
+        .page-wrapper.is-single-col .hero-container {
+            max-width: 720px;
         }
 
         .profile-avatar-wrapper {
-            width: 170px;
-            height: 170px;
+            width: 150px;
+            height: 150px;
             flex-shrink: 0;
             border-radius: 50%;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-            border: 4px solid rgba(255, 255, 255, 0.85);
-            background-color: #ddd;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+            border: 4px solid rgba(255, 255, 255, 0.92);
+            background-color: #222;
         }
 
         .profile-avatar-img {
@@ -121,58 +109,30 @@
         }
 
         .artist-title-box {
-            position: relative;
-            z-index: 10;
-            pointer-events: auto;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            transform: none !important;
-        }
-
-        .profile-hero-section .artist-title-box {
             align-items: flex-start;
+            gap: 8px;
         }
 
-        .artist-name-blurred {
+        .artist-name-clean {
             font-size: 3.1rem;
             font-weight: 800;
             color: #ffffff;
-            position: relative;
-            padding: 6px 22px;
-            display: inline-block;
-            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.55);
-        }
-
-        .artist-name-blurred::before {
-            content: attr(data-text);
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            filter: blur(10px);
-            background: rgba(0, 0, 0, 0.45);
-            border-radius: 14px;
-        }
-
-        .artist-name-plain {
-            font-size: 3rem;
-            font-weight: 800;
-            color: #121212;
             line-height: 1.1;
-            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.45);
+            letter-spacing: -0.5px;
+            text-shadow: 0 3px 16px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.35);
         }
 
         .artist-logo {
-            max-height: 120px;
+            max-height: 115px;
             max-width: 380px;
             object-fit: contain;
-            filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.45));
-            transform: none !important;
+            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
         }
 
-        /* GRILLE PRINCIPALE ASYMÉTRIQUE SUR DESKTOP */
         .content-section {
-            padding: 24px 24px 40px 24px;
+            padding: 8px 24px 40px 24px;
             display: grid;
             grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
             align-items: start;
@@ -180,7 +140,12 @@
             width: 100%;
             max-width: 1040px;
             position: relative;
-            z-index: 1;
+            z-index: 2;
+        }
+
+        .page-wrapper.is-single-col .content-section {
+            grid-template-columns: minmax(0, 720px);
+            justify-content: center;
         }
 
         .col-primary,
@@ -192,14 +157,15 @@
         }
 
         .artist-info-card {
-            background-color: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
+            background-color: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 18px;
-            padding: 22px 24px;
+            padding: 20px 24px;
             display: flex;
             flex-direction: column;
             gap: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
         }
 
@@ -224,13 +190,13 @@
             line-height: 1.55;
         }
 
-        /* PLATEFORMES PRINCIPALES */
         .platforms-card {
-            background-color: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
+            background-color: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 18px;
             padding: 20px 22px;
-            border: 2px solid rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
             display: flex;
             flex-direction: column;
@@ -275,13 +241,13 @@
             flex-shrink: 0;
         }
 
-        /* DERNIÈRE SORTIE */
         .latest-release-card {
             background-color: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 18px;
             overflow: hidden;
-            border: 2px solid rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             display: flex;
             flex-direction: column;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
@@ -362,13 +328,13 @@
             background-color: #333333;
         }
 
-        /* AUTRES LIENS */
         .other-links-section {
-            background-color: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
+            background-color: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 18px;
             padding: 20px 22px;
-            border: 2px solid rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
             display: flex;
             flex-direction: column;
@@ -416,6 +382,8 @@
             display: flex;
             justify-content: center;
             margin-top: 8px;
+            position: relative;
+            z-index: 2;
         }
 
         .back-home-btn {
@@ -452,60 +420,29 @@
             display: none !important;
         }
 
-        /* Sur Téléphone : affiche toujours la bannière si elle existe, avec titre/logo placé en dessous sans manger l'image */
         @media (max-width: 768px) {
-            .banner-wrapper {
-                height: auto;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .banner-img {
-                height: 300px;
-                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
-                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
-            }
-
-            .banner-overlay {
-                position: relative;
-                width: 100%;
-                margin-top: -45px;
-                padding: 12px 20px 10px 20px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 10;
-            }
-
-            .mobile-pdp-banner {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .mobile-pdp-img {
-                width: 100%;
+            .banner-backdrop {
                 height: 360px;
-                object-fit: cover;
-                filter: brightness(0.96);
-                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
-                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
             }
 
-            .mobile-pdp-overlay {
-                position: relative;
-                width: 100%;
-                margin-top: -45px;
-                display: flex;
+            .hero-container {
+                padding: 110px 20px 22px 20px;
+                flex-direction: column;
                 align-items: center;
-                justify-content: center;
-                padding: 12px 20px 10px 20px;
-                z-index: 10;
+                text-align: center;
+                gap: 14px;
             }
 
-            .artist-name-blurred {
+            .profile-avatar-wrapper {
+                width: 130px;
+                height: 130px;
+            }
+
+            .artist-title-box {
+                align-items: center;
+            }
+
+            .artist-name-clean {
                 font-size: 2.2rem;
             }
 
@@ -514,14 +451,11 @@
                 max-width: 270px;
             }
 
-            .content-section {
+            .content-section,
+            .page-wrapper.is-single-col .content-section {
                 grid-template-columns: 1fr;
-                padding: 16px 18px 30px 18px;
+                padding: 8px 18px 30px 18px;
                 gap: 20px;
-            }
-
-            .main-links-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .latest-body {
@@ -546,11 +480,12 @@
     <div id="navbar-container"></div>
     <script src="/assets/js/navbar.js"></script>
 
-    <div class="page-wrapper">
-        <div id="headerSectionContainer" style="width: 100%;"></div>
+    <div class="page-wrapper" id="pageWrapper">
+        <div id="headerSectionContainer"
+            style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
 
-        <div class="content-section">
-            <div class="col-primary">
+        <div class="content-section" id="contentSection">
+            <div class="col-primary" id="colPrimary">
                 <div class="artist-info-card hidden" id="artistInfoCard">
                     <div class="artist-genres" id="artistGenresList"></div>
                     <div class="artist-bio hidden" id="artistBio"></div>
@@ -559,7 +494,7 @@
                 <a href="#" class="latest-release-card hidden" id="latestReleaseCard">
                     <div class="latest-header">Dernière sortie</div>
                     <div class="latest-body">
-                        <img id="latestCover" src="" alt="Cover" class="latest-cover" crossorigin="anonymous">
+                        <img id="latestCover" src="" alt="Cover" class="latest-cover">
                         <div class="latest-info">
                             <div class="latest-title" id="latestTitle">Titre</div>
                             <div class="latest-artist" id="latestArtist">Artiste</div>
@@ -569,7 +504,7 @@
                 </a>
             </div>
 
-            <div class="col-secondary">
+            <div class="col-secondary" id="colSecondary">
                 <div class="platforms-card hidden" id="platformsCard">
                     <div class="section-title">Écouter & Suivre</div>
                     <div class="main-links-grid" id="mainLinksGrid"></div>
@@ -594,18 +529,13 @@
 
     <script>
         const API_BASE = "https://api.worker.mm-cp.uk";
+        const DEFAULT_PHOTO = "https://mm-cp.uk/assets/img/icons/sombre.png";
 
         function resolveImageUrl(url) {
             if (!url || typeof url !== 'string') return '';
             const trimmed = url.trim();
             if (!trimmed) return '';
             if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-                if (trimmed.includes('stock.mm-cp.uk')) {
-                    return trimmed;
-                }
-                if (!trimmed.includes(API_BASE)) {
-                    return `${API_BASE}/api/proxy-download?url=${encodeURIComponent(trimmed)}`;
-                }
                 return trimmed;
             }
             const cleanPath = trimmed.startsWith('/') ? trimmed : '/' + trimmed;
@@ -649,18 +579,79 @@
             }
         }
 
+        function applyRgbBackground(rgb) {
+            if (!rgb || rgb.length < 3) return;
+            const [r, g, b] = rgb;
+            const r2 = Math.min(255, Math.round(Math.max(r, 110) * 1.38));
+            const g2 = Math.min(255, Math.round(Math.max(g, 110) * 1.38));
+            const b2 = Math.min(255, Math.round(Math.max(b, 110) * 1.38));
+            document.body.style.background = `linear-gradient(135deg, rgb(${r2},${g2},${b2}), rgb(${r},${g},${b}))`;
+        }
+
+        function hexToRgb(hex) {
+            if (!hex || typeof hex !== 'string') return null;
+            const clean = hex.replace('#', '').trim();
+            if (clean.length !== 6) return null;
+            const num = parseInt(clean, 16);
+            if (Number.isNaN(num)) return null;
+            return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+        }
+
+        function setupColorThief(imageUrls, artist) {
+            const pHex = artist?.primaryColor || artist?.primary_color || "";
+            const sHex = artist?.secondaryColor || artist?.secondary_color || "";
+            if (pHex && pHex.toLowerCase() !== "#ffffff" && sHex && sHex.toLowerCase() !== "#000000") {
+                document.body.style.background = `linear-gradient(135deg, ${pHex}, ${sHex})`;
+            } else if (pHex && pHex.toLowerCase() !== "#ffffff") {
+                const rgb = hexToRgb(pHex);
+                if (rgb) applyRgbBackground(rgb);
+            }
+
+            const candidates = (Array.isArray(imageUrls) ? imageUrls : [imageUrls]).filter(Boolean);
+            let index = 0;
+
+            function tryNext() {
+                if (index >= candidates.length) return;
+                const rawUrl = candidates[index++];
+                const sep = rawUrl.includes('?') ? '&' : '?';
+                const corsUrl = `${rawUrl}${sep}ct=1`;
+
+                const thiefImg = new Image();
+                thiefImg.crossOrigin = "anonymous";
+                thiefImg.onload = function () {
+                    try {
+                        const colorThief = new ColorThief();
+                        const color = colorThief.getColor(thiefImg);
+                        if (color) {
+                            applyRgbBackground(color);
+                            return;
+                        }
+                    } catch (e) {
+                        console.warn("ColorThief bloqué sur :", rawUrl, e);
+                    }
+                    tryNext();
+                };
+                thiefImg.onerror = function () {
+                    tryNext();
+                };
+                thiefImg.src = corsUrl;
+            }
+
+            tryNext();
+        }
+
         function renderArtist(artist, allReleases) {
             const headerContainer = document.getElementById('headerSectionContainer');
             const name = artist.name || "Artiste";
-            const rawBanner = artist.bannerUrl || artist.banner_url || artist.banner || artist.coverUrl || artist.cover_url || "";
+            const rawBanner = artist.bannerUrl || artist.banner_url || artist.banner || "";
             const bannerUrl = resolveImageUrl(rawBanner);
-            const photoUrl = resolveImageUrl(artist.photo || artist.photoUrl || artist.photo_url || "");
+            const photoUrl = resolveImageUrl(artist.photo || artist.photoURL || artist.photoUrl || artist.photo_url || "");
             const logoUrl = resolveImageUrl(artist.logoUrl || artist.logo_url || artist.logo || "");
+            const finalPhotoUrl = photoUrl || DEFAULT_PHOTO;
 
-            // --- MISE À JOUR DYNAMIQUE DES MÉTADONNÉES DE PARTAGE ---
             document.title = `${name} - Morgann Music CP`;
             const shareDesc = artist.description ? artist.description.substring(0, 150) + '...' : `Découvrez le profil et les musiques de ${name} sur Morgann Music CP.`;
-            const shareImage = photoUrl || bannerUrl || 'https://mm-cp.uk/assets/img/icons/sombre.png';
+            const shareImage = photoUrl || bannerUrl || DEFAULT_PHOTO;
 
             const metaOgTitle = document.getElementById('metaOgTitle');
             if (metaOgTitle) metaOgTitle.setAttribute('content', `${name} - Morgann Music CP`);
@@ -676,7 +667,6 @@
             const metaTwitterImage = document.getElementById('metaTwitterImage');
             if (metaTwitterImage) metaTwitterImage.setAttribute('content', shareImage);
 
-            // Injection dynamique du Schema JSON-LD
             const schemaTag = document.getElementById('schemaOrgData');
             if (schemaTag) {
                 const customSchema = artist.schema_json || artist.schemaJson;
@@ -714,56 +704,35 @@
                 }
             }
 
-            // --- INJECTION DU HEADER (BANNIÈRE PRIORITAIRE SUR PC ET TÉLÉPHONE, SANS PARALLAXE) ---
-            const useBanner = Boolean(bannerUrl);
-            const isMobile = window.innerWidth <= 768;
+            const hasRealBanner = Boolean(bannerUrl);
+            const activeBannerSrc = hasRealBanner ? bannerUrl : finalPhotoUrl;
 
-            if (useBanner) {
-                headerContainer.innerHTML = `
-                    <div class="banner-wrapper">
-                        <img src="${bannerUrl}" alt="${name}" class="banner-img">
-                        <div class="banner-overlay">
-                            <div class="artist-title-box">
-                                ${logoUrl ? `<img src="${logoUrl}" alt="${name}" class="artist-logo">` : `<h1 class="artist-name-blurred" data-text="${name}">${name}</h1>`}
-                            </div>
-                        </div>
+            headerContainer.innerHTML = `
+                <div class="banner-backdrop">
+                    <img src="${activeBannerSrc}" alt="" class="banner-img ${hasRealBanner ? '' : 'is-fallback-blur'}" id="artistBannerImg">
+                </div>
+                <div class="hero-container">
+                    <div class="profile-avatar-wrapper">
+                        <img src="${finalPhotoUrl}" alt="${name}" class="profile-avatar-img" onerror="this.src='${DEFAULT_PHOTO}'">
                     </div>
-                `;
-                setupColorThief(bannerUrl);
-            } else {
-                const defaultPhoto = 'https://mm-cp.uk/assets/img/icons/sombre.png';
-                const finalPhotoUrl = photoUrl || defaultPhoto;
+                    <div class="artist-title-box">
+                        ${logoUrl ? `<img src="${logoUrl}" alt="${name}" class="artist-logo">` : `<h1 class="artist-name-clean">${name}</h1>`}
+                    </div>
+                </div>
+            `;
 
-                if (isMobile) {
-                    headerContainer.innerHTML = `
-                        <div class="mobile-pdp-banner">
-                            <img src="${finalPhotoUrl}" alt="${name}" class="mobile-pdp-img" onerror="this.src='${defaultPhoto}'">
-                            <div class="mobile-pdp-overlay">
-                                <div class="artist-title-box">
-                                    ${logoUrl ? `<img src="${logoUrl}" alt="${name}" class="artist-logo">` : `<h1 class="artist-name-blurred" data-text="${name}">${name}</h1>`}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    headerContainer.innerHTML = `
-                        <div class="profile-hero-section">
-                            <div class="profile-avatar-wrapper">
-                                <img src="${finalPhotoUrl}" alt="${name}" class="profile-avatar-img" onerror="this.src='${defaultPhoto}'">
-                            </div>
-                            <div class="artist-title-box">
-                                ${logoUrl ? `<img src="${logoUrl}" alt="${name}" class="artist-logo">` : `<h1 class="artist-name-plain">${name}</h1>`}
-                            </div>
-                        </div>
-                    `;
-                }
-                setupColorThief(finalPhotoUrl);
+            const bannerImgEl = document.getElementById('artistBannerImg');
+            if (bannerImgEl) {
+                bannerImgEl.onerror = function () {
+                    this.onerror = null;
+                    this.src = finalPhotoUrl;
+                    this.classList.add('is-fallback-blur');
+                };
             }
 
-            // --- CARTE INFOS & GENRES ---
             const primaryGenre = artist.primaryGenre || artist.genre || "";
             const secondaryGenre = artist.secondaryGenre || "";
-            const description = artist.description || "";
+            const description = artist.description || artist.bio || "";
 
             const genresList = document.getElementById('artistGenresList');
             const bioElement = document.getElementById('artistBio');
@@ -793,13 +762,12 @@
                 infoCard.classList.remove('hidden');
             }
 
-            // --- PLATEFORMES PRINCIPALES ---
             const mainGrid = document.getElementById('mainLinksGrid');
             const platformsCard = document.getElementById('platformsCard');
             const mainLinks = [];
 
-            const appleUrl = artist.linkApple || artist.appleMusicId || artist.apple_url;
-            const spotifyUrl = artist.linkSpotify || artist.spotifyId || artist.spotify_url;
+            const appleUrl = artist.linkApple || artist.appleMusicUrl || artist.apple_music_url || artist.appleMusicId || artist.apple_url;
+            const spotifyUrl = artist.linkSpotify || artist.spotifyUrl || artist.spotify_url || artist.spotifyId;
             const instaUrl = artist.linkInsta || artist.instagramUrl || artist.instagram_url;
             const ytUrl = artist.linkYtChan || artist.linkYtMusic || artist.youtubeUrl || artist.youtube_url;
 
@@ -833,7 +801,6 @@
                 platformsCard.classList.remove('hidden');
             }
 
-            // --- DERNIÈRE SORTIE ---
             const artistReleases = allReleases
                 .filter(r =>
                     ((r.artistName && r.artistName.toLowerCase() === name.toLowerCase()) ||
@@ -847,10 +814,12 @@
                 });
 
             const latest = artistReleases.length > 0 ? artistReleases[0] : null;
+            let latestCoverUrl = '';
 
             if (latest) {
                 const coverRaw = latest.coverUrl || latest.cover_url || '';
-                document.getElementById('latestCover').src = resolveImageUrl(coverRaw);
+                latestCoverUrl = resolveImageUrl(coverRaw);
+                document.getElementById('latestCover').src = latestCoverUrl;
                 document.getElementById('latestTitle').innerText = latest.title || "Titre récent";
                 document.getElementById('latestArtist').innerText = latest.artistName || latest.artist_name || name;
                 const releaseId = latest.id || latest._id || '';
@@ -858,7 +827,6 @@
                 document.getElementById('latestReleaseCard').classList.remove('hidden');
             }
 
-            // --- AUTRES LIENS & RÉSEAUX ---
             const otherLinksList = document.getElementById('otherLinksList');
             const otherLinks = [];
 
@@ -868,11 +836,11 @@
             if (tiktokUrl) otherLinks.push({ name: 'TikTok', url: tiktokUrl.startsWith('http') ? tiktokUrl : 'https://tiktok.com/@' + tiktokUrl });
             if (threadsUrl) otherLinks.push({ name: 'Threads', url: threadsUrl.startsWith('http') ? threadsUrl : 'https://threads.net/@' + threadsUrl });
             if (artist.linkAmazon || artist.amazon_url) otherLinks.push({ name: 'Amazon Music', url: artist.linkAmazon || artist.amazon_url });
-            if (artist.linkSoundcloud || artist.soundcloud_url) otherLinks.push({ name: 'SoundCloud', url: artist.linkSoundcloud || artist.soundcloud_url });
+            if (artist.linkSoundcloud || artist.soundcloudUrl || artist.soundcloud_url) otherLinks.push({ name: 'SoundCloud', url: artist.linkSoundcloud || artist.soundcloudUrl || artist.soundcloud_url });
             if (artist.linkWebsite || artist.website_url) otherLinks.push({ name: 'Site officiel', url: artist.linkWebsite || artist.website_url });
             if (artist.linkFb || artist.facebookUrl || artist.facebook_url) otherLinks.push({ name: 'Facebook', url: artist.linkFb || artist.facebookUrl || artist.facebook_url });
             if (artist.linkYtMusic) otherLinks.push({ name: 'YouTube Music', url: artist.linkYtMusic });
-            if (artist.linkX || artist.twitter_url) otherLinks.push({ name: 'X (Twitter)', url: artist.linkX || artist.twitter_url });
+            if (artist.linkX || artist.twitterUrl || artist.twitter_url) otherLinks.push({ name: 'X (Twitter)', url: artist.linkX || artist.twitterUrl || artist.twitter_url });
             if (artist.linkYtSocial) otherLinks.push({ name: 'YouTube (Social)', url: artist.linkYtSocial });
             if (artist.linkWiki || artist.wikipedia_url) otherLinks.push({ name: 'Wikipédia', url: artist.linkWiki || artist.wikipedia_url });
 
@@ -885,31 +853,13 @@
                 `).join('');
                 document.getElementById('otherLinksSection').classList.remove('hidden');
             }
-        }
 
-        function setupColorThief(imageUrl) {
-            const thiefImg = new Image();
-            thiefImg.crossOrigin = "anonymous";
-            let finalThiefUrl = imageUrl;
-            if (imageUrl.includes('stock.mm-cp.uk') && !imageUrl.includes(API_BASE)) {
-                finalThiefUrl = `${API_BASE}/api/proxy-download?url=${encodeURIComponent(imageUrl)}`;
+            if (mainLinks.length === 0 && otherLinks.length === 0) {
+                document.getElementById('colSecondary').classList.add('hidden');
+                document.getElementById('pageWrapper').classList.add('is-single-col');
             }
-            thiefImg.src = finalThiefUrl;
-            thiefImg.onload = function () {
-                try {
-                    const colorThief = new ColorThief();
-                    const color = colorThief.getColor(thiefImg);
-                    if (color) {
-                        const r = color[0], g = color[1], b = color[2];
-                        const r2 = Math.min(255, Math.max(r, 120) * 1.4);
-                        const g2 = Math.min(255, Math.max(g, 120) * 1.4);
-                        const b2 = Math.min(255, Math.max(b, 120) * 1.4);
-                        document.body.style.background = `linear-gradient(135deg, rgb(${r2},${g2},${b2}), rgb(${r},${g},${b}))`;
-                    }
-                } catch (e) {
-                    console.log("Color Thief erreur:", e);
-                }
-            };
+
+            setupColorThief([bannerUrl, photoUrl, latestCoverUrl], artist);
         }
 
         window.addEventListener('DOMContentLoaded', loadArtistPage);

@@ -40,7 +40,7 @@ body {
     padding-top: env(safe-area-inset-top);
     padding-bottom: 40px;
     overflow-x: hidden;
-            padding-top: 50px
+    padding-top: 90px
 }
 
 .mml-wrapper {
@@ -145,12 +145,10 @@ body {
     position: absolute;
     inset: -32px;
     border-radius: 50%;
-    background: radial-gradient(
-        circle at 50% 44%,
-        var(--glow-color, rgba(30, 30, 46, 0.34)) 0%,
-        var(--glow-color-soft, rgba(30, 30, 46, 0.14)) 46%,
-        transparent 70%
-    );
+    background: radial-gradient(circle at 50% 44%,
+            var(--glow-color, rgba(30, 30, 46, 0.34)) 0%,
+            var(--glow-color-soft, rgba(30, 30, 46, 0.14)) 46%,
+            transparent 70%);
     filter: blur(30px);
     opacity: 0.92;
     z-index: -1;
@@ -161,12 +159,10 @@ body {
 /* Halo centré pile sous l'avatar sur les pilules artistes */
 .artist-slot .ambient-glow {
     inset: -22px 38% -22px -16px;
-    background: radial-gradient(
-        circle at 28% 50%,
-        var(--glow-color, rgba(30, 30, 46, 0.28)) 0%,
-        var(--glow-color-soft, rgba(30, 30, 46, 0.11)) 46%,
-        transparent 70%
-    );
+    background: radial-gradient(circle at 28% 50%,
+            var(--glow-color, rgba(30, 30, 46, 0.28)) 0%,
+            var(--glow-color-soft, rgba(30, 30, 46, 0.11)) 46%,
+            transparent 70%);
     filter: blur(24px);
 }
 
@@ -178,12 +174,10 @@ body {
 
 .featured-slot .ambient-glow {
     inset: -38px 20% -30px -30px;
-    background: radial-gradient(
-        circle at 18% 50%,
-        var(--glow-color, rgba(30, 30, 46, 0.38)) 0%,
-        var(--glow-color-soft, rgba(30, 30, 46, 0.16)) 46%,
-        transparent 72%
-    );
+    background: radial-gradient(circle at 18% 50%,
+            var(--glow-color, rgba(30, 30, 46, 0.38)) 0%,
+            var(--glow-color-soft, rgba(30, 30, 46, 0.16)) 46%,
+            transparent 72%);
     filter: blur(38px);
 }
 
@@ -521,8 +515,13 @@ body {
 }
 
 @keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
 }
 
 /* FOOTER */
