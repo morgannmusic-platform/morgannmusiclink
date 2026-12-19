@@ -196,15 +196,6 @@
             z-index: 1;
         }
 
-        .meta-card,
-        .tracks-card {
-            background-color: rgba(25, 25, 25, 0.75);
-            backdrop-filter: blur(15px);
-            border-radius: 18px;
-            padding: 22px 24px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-        }
 
         .meta-grid {
             display: flex;
@@ -274,19 +265,34 @@
             transform: translateX(3px);
         }
 
-        .track-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            overflow: hidden;
-        }
 
         .track-num {
             color: #aaa;
             font-weight: 800;
             width: 22px;
             flex-shrink: 0;
+        }
+
+        .meta-card,
+        .tracks-card {
+            background-color: rgba(25, 25, 25, 0.75);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            padding: 22px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            min-width: 0;
+            /* Empêche la carte de dépasser la grille sur mobile */
+        }
+
+        .track-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+            /* Indispensable pour que le texte se coupe en ... dans un flex */
+            overflow: hidden;
         }
 
         .track-name {
@@ -296,6 +302,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
             font-size: 0.95rem;
+            min-width: 0;
+            /* Sécurité supplémentaire */
         }
 
         .btn-track-action {
