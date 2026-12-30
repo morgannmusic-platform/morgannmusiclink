@@ -619,6 +619,7 @@
 
         function applyRgbBackground(rgb) {
             if (!rgb || rgb.length < 3) return;
+            window.MMNavbarColors?.setFromRgb(rgb);
             const [r, g, b] = rgb;
             const r2 = Math.min(255, Math.round(Math.max(r, 110) * 1.38));
             const g2 = Math.min(255, Math.round(Math.max(g, 110) * 1.38));
@@ -890,7 +891,7 @@
                 document.getElementById('pageWrapper').classList.add('is-single-col');
             }
 
-            setupColorThief([bannerUrl, photoUrl, latestCoverUrl], artist);
+            setupColorThief([latestCoverUrl, bannerUrl, photoUrl], artist);
         }
 
         window.addEventListener('DOMContentLoaded', loadArtistPage);

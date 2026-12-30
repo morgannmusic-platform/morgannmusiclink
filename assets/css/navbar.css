@@ -1,9 +1,25 @@
 :root {
-    --navbar-bg: rgba(78, 78, 82, 0.28);
-    --navbar-scrolled: rgba(154, 154, 174, 0.82);
-    --navbar-border: rgba(255, 255, 255, 0.14);
-    --navbar-text: #ffffff;
-    --navbar-muted: rgba(255, 255, 255, 0.65);
+    --navbar-bg: rgba(234, 234, 255, 0.82);
+    --navbar-scrolled: rgba(234, 234, 255, 0.92);
+    --navbar-border: rgba(73, 44, 191, 0.16);
+    --navbar-text: #12121a;
+    --navbar-muted: rgba(18, 18, 26, 0.62);
+    --navbar-field: rgba(255, 255, 255, 0.42);
+    --navbar-field-focus: rgba(255, 255, 255, 0.72);
+    --navbar-hover: rgba(73, 44, 191, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --navbar-bg: rgba(23, 23, 52, 0.78);
+        --navbar-scrolled: rgba(23, 23, 52, 0.9);
+        --navbar-border: rgba(255, 255, 255, 0.14);
+        --navbar-text: #ffffff;
+        --navbar-muted: rgba(255, 255, 255, 0.68);
+        --navbar-field: rgba(255, 255, 255, 0.08);
+        --navbar-field-focus: rgba(255, 255, 255, 0.14);
+        --navbar-hover: rgba(255, 255, 255, 0.1);
+    }
 }
 
 .navbar {
@@ -12,19 +28,20 @@
     top: 0;
     left: 0;
     width: 100%;
-    background: var(--dynamic-bg, var(--navbar-bg));
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
-    transition: background 0.45s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    background: var(--navbar-bg);
+    color: var(--navbar-text);
+    border-bottom: 1px solid var(--navbar-border);
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(6px) saturate(130%);
+    backdrop-filter: var(--lg-filtre, blur(6px) saturate(130%)) !important;
+    transition: background 0.45s ease, border-color 0.35s ease;
     z-index: 10000;
-    
 }
 
 .navbar.scrolled {
-    background: var(--dynamic-bg, var(--navbar-scrolled));
+    background: var(--navbar-scrolled);
     border-bottom-color: var(--navbar-border);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42);
+    box-shadow: none;
 }
 
 .navbar nav {
@@ -86,8 +103,8 @@
     width: 100%;
     padding: 9px 40px 9px 40px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--navbar-border);
+    background: var(--navbar-field);
     color: var(--navbar-text);
     font-family: inherit;
     font-size: 0.9rem;
@@ -105,14 +122,14 @@
 }
 
 .navbar-search input:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: var(--navbar-hover);
+    border-color: var(--navbar-border);
 }
 
 .navbar-search input:focus {
-    background: rgba(20, 20, 26, 0.65);
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+    background: var(--navbar-field-focus);
+    border-color: var(--navbar-muted);
+    box-shadow: 0 0 0 3px var(--navbar-hover);
 }
 
 .navbar-search input:focus ~ .search-kbd,
@@ -126,8 +143,8 @@
     right: 12px;
     padding: 2px 7px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--navbar-field);
+    border: 1px solid var(--navbar-border);
     color: var(--navbar-muted);
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
@@ -143,12 +160,12 @@
     width: 100%;
     max-height: 360px;
     overflow-y: auto;
-    background: rgba(18, 18, 24, 0.92);
+    background: var(--navbar-scrolled);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
     border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--navbar-border);
+    box-shadow: none;
     display: none;
     flex-direction: column;
     padding: 6px;
@@ -166,14 +183,14 @@
     gap: 12px;
     padding: 10px 12px;
     border-radius: 12px;
-    color: #ffffff;
+    color: var(--navbar-text);
     text-decoration: none;
     font-size: 0.88rem;
     transition: background 0.2s ease;
 }
 
 .search-item:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--navbar-hover);
 }
 
 /* DROITE : LIENS */
@@ -207,7 +224,7 @@
 
 .navbar ul li a:hover {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--navbar-hover);
 }
 
 /* HAMBURGER MOBILE (2 BARRES FINES APPLE) */
@@ -220,8 +237,8 @@
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: var(--navbar-field);
+    border: 1px solid var(--navbar-border);
     cursor: pointer;
     padding: 0;
 }
@@ -229,7 +246,7 @@
 .navbar .menu-toggle .bar {
     width: 17px;
     height: 1.8px;
-    background: #ffffff;
+    background: var(--navbar-text);
     border-radius: 2px;
     transition: transform 0.25s ease;
 }
@@ -267,16 +284,16 @@
         top: calc(100% + 8px);
         right: 16px;
         width: 210px;
-        background: rgba(18, 18, 24, 0.94);
+        background: var(--navbar-scrolled);
         -webkit-backdrop-filter: blur(24px);
         backdrop-filter: blur(24px);
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        border: 1px solid var(--navbar-border);
         border-radius: 18px;
         padding: 8px;
         flex-direction: column;
         align-items: stretch;
         gap: 4px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        box-shadow: none;
         opacity: 0;
         visibility: hidden;
         transform: translateY(-8px);

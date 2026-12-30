@@ -18,7 +18,7 @@ const REGLAGES = {
 // Déformation : 1 = discrète, 1.6 = marquée, au-delà de 2 les petites rayures reviennent
 const INTENSITE = 1.6;
 // Reflets de couleur au bas des barres
-const BARRES = ".navbar";
+const BARRES = ".navbar-inner, .responsive-nav";
 const HAUTEUR_REFLET = 10;
 
 const NS = "http://www.w3.org/2000/svg";
@@ -58,7 +58,7 @@ const CSS_VERRE = `
             0 3px 8px rgba(0,0,0,.35);
     }
 }
-html .navbar, html .navbar-inner, html .responsive-nav, html .nav-dropdown, html .more-menu, html .popup-content {
+html .navbar-inner, html .responsive-nav, html .nav-dropdown, html .more-menu, html .popup-content {
     background: var(--lg-teinte) !important;
     border: 1px solid transparent !important;
     box-shadow: var(--lg-ombre) !important;
@@ -77,12 +77,6 @@ html .nav-dropdown.morph, html .morph-libre {
     -webkit-backdrop-filter: blur(3px) saturate(130%) !important;
     backdrop-filter: blur(3px) saturate(130%) !important;
 }
-html .navbar[data-lg]:not(.login-page .navbar) {
-    background: linear-gradient(180deg,
-        color-mix(in srgb, var(--bg-nb) 80%, transparent),
-        color-mix(in srgb, var(--bg-nb) 35%, transparent));
-}
-
 /* Reflets : couleurs de ce qui se trouve juste sous la barre */
 .lg-reflet {
     position: fixed; pointer-events: none; z-index: 10000;
