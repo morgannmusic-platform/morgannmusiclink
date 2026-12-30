@@ -27,6 +27,16 @@ function resolveImageUrl(url) {
     return `${WORKER_URL}${cleanPath.startsWith("/api/") ? cleanPath : "/api/files/" + encodeURIComponent(cleanPath.replace(/^\//, ""))}`;
 }
 
+function getReleaseCoverAlt(release) {
+    const title = release.title || "Sortie";
+    const artist = release.artistName || release.artist_name || "Morgann Music";
+    return `Pochette de ${title} par ${artist}`;
+}
+
+function getArtistPhotoAlt(artist) {
+    return `Photo de profil de ${artist.name || "Artiste"}`;
+}
+
 function getColorProbeUrl(resolvedUrl) {
     if (!resolvedUrl) return "";
     if (resolvedUrl.startsWith("data:") || resolvedUrl.startsWith(WORKER_URL)) {
@@ -206,7 +216,7 @@ function createFeaturedReleaseCard(release) {
 
     const img = document.createElement("img");
     img.src = coverUrl || DEFAULT_FALLBACK_IMG;
-    img.alt = release.title || "Dernière sortie";
+    img.alt = getReleaseCoverAlt(release);
     img.onerror = () => {
         img.src = DEFAULT_FALLBACK_IMG;
     };
@@ -260,7 +270,7 @@ function createReleaseGridCard(release) {
 
     const img = document.createElement("img");
     img.src = coverUrl || DEFAULT_FALLBACK_IMG;
-    img.alt = release.title || "Sortie";
+    img.alt = getReleaseCoverAlt(release);
     img.onerror = () => {
         img.src = DEFAULT_FALLBACK_IMG;
     };
@@ -306,7 +316,7 @@ function createArtistPillCard(artist, count) {
 
     const img = document.createElement("img");
     img.src = photoUrl || DEFAULT_FALLBACK_IMG;
-    img.alt = artist.name || "Artiste";
+    img.alt = getArtistPhotoAlt(artist);
     img.onerror = () => {
         img.src = DEFAULT_FALLBACK_IMG;
     };

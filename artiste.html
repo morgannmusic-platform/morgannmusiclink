@@ -8,10 +8,12 @@
     <meta property="og:title" id="metaOgTitle" content="Artiste - Morgann Music CP">
     <meta property="og:description" id="metaOgDesc" content="Découvrez le profil de l'artiste.">
     <meta property="og:image" id="metaOgImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
+    <meta property="og:image:alt" id="metaOgImageAlt" content="Photo de profil de l'artiste">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" id="metaTwitterTitle" content="Artiste - Morgann Music CP">
     <meta name="twitter:description" id="metaTwitterDesc" content="Découvrez le profil de l'artiste.">
     <meta name="twitter:image" id="metaTwitterImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
+    <meta name="twitter:image:alt" id="metaTwitterImageAlt" content="Photo de profil de l'artiste">
 
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="Morgann Music Link">
@@ -494,7 +496,7 @@
                 <a href="#" class="latest-release-card hidden" id="latestReleaseCard">
                     <div class="latest-header">Dernière sortie</div>
                     <div class="latest-body">
-                        <img id="latestCover" src="" alt="Cover" class="latest-cover">
+                        <img id="latestCover" src="" alt="Pochette de la dernière sortie" class="latest-cover">
                         <div class="latest-info">
                             <div class="latest-title" id="latestTitle">Titre</div>
                             <div class="latest-artist" id="latestArtist">Artiste</div>
@@ -536,10 +538,46 @@
             const trimmed = url.trim();
             if (!trimmed) return '';
             if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                try {
+                    const parsed = new URL(trimmed);
+                    if (parsed.pathname === '/api/proxy-download') {
+                        const directUrl = parsed.searchParams.get('url');
+                        return directUrl ? resolveImageUrl(directUrl) : '';
+                    }
+                } catch (e) { }
                 return trimmed;
             }
             const cleanPath = trimmed.startsWith('/') ? trimmed : '/' + trimmed;
             return `${API_BASE}${cleanPath.startsWith('/api/') ? cleanPath : '/api/files' + cleanPath}`;
+        }
+
+        function buildJsonLd(customSchema, defaultSchema, imageValue) {
+            const applyImage = (schema) => {
+                if (Array.isArray(schema)) {
+                    return schema.length > 0 ? schema.map(applyImage) : { ...defaultSchema, image: imageValue };
+                }
+                if (!schema || typeof schema !== "object") {
+                    return { ...defaultSchema, image: imageValue };
+                }
+                const merged = { ...defaultSchema, ...schema, image: imageValue };
+                if (Array.isArray(schema["@graph"])) {
+                    merged["@graph"] = schema["@graph"].map(node => ({
+                        ...(node && typeof node === "object" ? node : {}),
+                        image: imageValue
+                    }));
+                }
+                return merged;
+            };
+
+            if (!customSchema) return { ...defaultSchema, image: imageValue };
+            try {
+                const parsed = typeof customSchema === "string"
+                    ? JSON.parse(customSchema.replace(/<script[^>]*>/gi, "").replace(/<[/]script>/gi, "").trim())
+                    : customSchema;
+                return applyImage(parsed);
+            } catch (e) {
+                return { ...defaultSchema, image: imageValue };
+            }
         }
 
         async function loadArtistPage() {
@@ -643,15 +681,21 @@
         function renderArtist(artist, allReleases) {
             const headerContainer = document.getElementById('headerSectionContainer');
             const name = artist.name || "Artiste";
-            const rawBanner = artist.bannerUrl || artist.banner_url || artist.banner || "";
+            const rawBanner = artist.bannerUrl || artist.banner_url || artist.banUrl || artist.banner || "";
             const bannerUrl = resolveImageUrl(rawBanner);
-            const photoUrl = resolveImageUrl(artist.photo || artist.photoURL || artist.photoUrl || artist.photo_url || "");
+            const photoUrl = resolveImageUrl(artist.photo || artist.photoURL || artist.photoUrl || artist.photo_url || artist.avatarUrl || artist.avatar_url || "");
             const logoUrl = resolveImageUrl(artist.logoUrl || artist.logo_url || artist.logo || "");
             const finalPhotoUrl = photoUrl || DEFAULT_PHOTO;
+            const photoAlt = `Photo de profil de ${name}`;
+            const logoAlt = `Logo de ${name}`;
+            const bannerAlt = `Bannière de ${name}`;
 
             document.title = `${name} - Morgann Music CP`;
             const shareDesc = artist.description ? artist.description.substring(0, 150) + '...' : `Découvrez le profil et les musiques de ${name} sur Morgann Music CP.`;
-            const shareImage = photoUrl || bannerUrl || DEFAULT_PHOTO;
+            const shareImage = photoUrl || logoUrl || bannerUrl || DEFAULT_PHOTO;
+            const primaryImageAlt = photoUrl ? photoAlt : logoUrl ? logoAlt : bannerUrl ? bannerAlt : `Image de ${name}`;
+            const artistImages = [...new Set([photoUrl, logoUrl, bannerUrl].filter(Boolean))];
+            const schemaImages = artistImages.length > 0 ? artistImages : [shareImage];
 
             const metaOgTitle = document.getElementById('metaOgTitle');
             if (metaOgTitle) metaOgTitle.setAttribute('content', `${name} - Morgann Music CP`);
@@ -659,6 +703,8 @@
             if (metaOgDesc) metaOgDesc.setAttribute('content', shareDesc);
             const metaOgImage = document.getElementById('metaOgImage');
             if (metaOgImage) metaOgImage.setAttribute('content', shareImage);
+            const metaOgImageAlt = document.getElementById('metaOgImageAlt');
+            if (metaOgImageAlt) metaOgImageAlt.setAttribute('content', primaryImageAlt);
 
             const metaTwitterTitle = document.getElementById('metaTwitterTitle');
             if (metaTwitterTitle) metaTwitterTitle.setAttribute('content', `${name} - Morgann Music CP`);
@@ -666,57 +712,39 @@
             if (metaTwitterDesc) metaTwitterDesc.setAttribute('content', shareDesc);
             const metaTwitterImage = document.getElementById('metaTwitterImage');
             if (metaTwitterImage) metaTwitterImage.setAttribute('content', shareImage);
+            const metaTwitterImageAlt = document.getElementById('metaTwitterImageAlt');
+            if (metaTwitterImageAlt) metaTwitterImageAlt.setAttribute('content', primaryImageAlt);
 
             const schemaTag = document.getElementById('schemaOrgData');
             if (schemaTag) {
                 const customSchema = artist.schema_json || artist.schemaJson;
-                if (customSchema) {
-                    let cleanSchema = customSchema;
-                    if (typeof cleanSchema === 'string') {
-                        cleanSchema = cleanSchema.replace(/<\/?script[^>]*>/g, '').trim();
-                        try {
-                            const schemaObj = JSON.parse(cleanSchema);
-                            schemaTag.textContent = JSON.stringify(schemaObj, null, 2);
-                        } catch (e) {
-                            const defaultSchema = {
-                                "@context": "https://schema.org",
-                                "@type": "MusicGroup",
-                                "name": name,
-                                "url": window.location.href,
-                                "image": shareImage,
-                                "description": shareDesc
-                            };
-                            schemaTag.textContent = JSON.stringify(defaultSchema, null, 2);
-                        }
-                    } else if (typeof cleanSchema === 'object') {
-                        schemaTag.textContent = JSON.stringify(cleanSchema, null, 2);
-                    }
-                } else {
-                    const defaultSchema = {
-                        "@context": "https://schema.org",
-                        "@type": "MusicGroup",
-                        "name": name,
-                        "url": window.location.href,
-                        "image": shareImage,
-                        "description": shareDesc
-                    };
-                    schemaTag.textContent = JSON.stringify(defaultSchema, null, 2);
-                }
+                const defaultSchema = {
+                    "@context": "https://schema.org",
+                    "@type": "MusicGroup",
+                    "name": name,
+                    "url": window.location.href,
+                    "image": schemaImages,
+                    "description": shareDesc
+                };
+                if (logoUrl) defaultSchema.logo = logoUrl;
+                const schema = buildJsonLd(customSchema, defaultSchema, schemaImages);
+                schemaTag.textContent = JSON.stringify(schema, null, 2);
             }
 
             const hasRealBanner = Boolean(bannerUrl);
             const activeBannerSrc = hasRealBanner ? bannerUrl : finalPhotoUrl;
+            const activeBannerAlt = hasRealBanner ? bannerAlt : photoAlt;
 
             headerContainer.innerHTML = `
                 <div class="banner-backdrop">
-                    <img src="${activeBannerSrc}" alt="" class="banner-img ${hasRealBanner ? '' : 'is-fallback-blur'}" id="artistBannerImg">
+                    <img src="${activeBannerSrc}" alt="${activeBannerAlt}" class="banner-img ${hasRealBanner ? '' : 'is-fallback-blur'}" id="artistBannerImg">
                 </div>
                 <div class="hero-container">
                     <div class="profile-avatar-wrapper">
-                        <img src="${finalPhotoUrl}" alt="${name}" class="profile-avatar-img" onerror="this.src='${DEFAULT_PHOTO}'">
+                        <img src="${finalPhotoUrl}" alt="${photoAlt}" class="profile-avatar-img" onerror="this.src='${DEFAULT_PHOTO}'">
                     </div>
                     <div class="artist-title-box">
-                        ${logoUrl ? `<img src="${logoUrl}" alt="${name}" class="artist-logo">` : `<h1 class="artist-name-clean">${name}</h1>`}
+                        ${logoUrl ? `<img src="${logoUrl}" alt="${logoAlt}" class="artist-logo">` : `<h1 class="artist-name-clean">${name}</h1>`}
                     </div>
                 </div>
             `;
@@ -819,9 +847,12 @@
             if (latest) {
                 const coverRaw = latest.coverUrl || latest.cover_url || '';
                 latestCoverUrl = resolveImageUrl(coverRaw);
+                const latestTitle = latest.title || "Titre récent";
+                const latestArtistName = latest.artistName || latest.artist_name || name;
                 document.getElementById('latestCover').src = latestCoverUrl;
-                document.getElementById('latestTitle').innerText = latest.title || "Titre récent";
-                document.getElementById('latestArtist').innerText = latest.artistName || latest.artist_name || name;
+                document.getElementById('latestCover').alt = `Pochette de ${latestTitle} par ${latestArtistName}`;
+                document.getElementById('latestTitle').innerText = latestTitle;
+                document.getElementById('latestArtist').innerText = latestArtistName;
                 const releaseId = latest.id || latest._id || '';
                 document.getElementById('latestReleaseCard').href = `sortie.html?id=${releaseId}`;
                 document.getElementById('latestReleaseCard').classList.remove('hidden');

@@ -5,6 +5,9 @@ fetch("/navbar.html")
         if (!navbarContainer) return;
         navbarContainer.innerHTML = data;
         document.body.classList.add("has-global-navbar");
+        import("/assets/js/liquid-glass.js")
+            .then(({ initLiquidGlassForChromium }) => initLiquidGlassForChromium())
+            .catch((err) => console.error("Erreur de chargement de liquid-glass:", err));
 
         const navbar = document.getElementById("navbar");
         const menuToggle = document.getElementById("menu-toggle");

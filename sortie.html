@@ -7,11 +7,12 @@
     <title>Sortie - Morgann Music Link</title>
 
     <!-- Balises Open Graph / Réseaux sociaux -->
-    <meta property="OG:TITLE" id="metaOgTitle" content="Sortie - Morgann Music CP">
-    <meta property="OG:DESCRIPTION" id="metaOgDesc"
+    <meta property="og:title" id="metaOgTitle" content="Sortie - Morgann Music CP">
+    <meta property="og:description" id="metaOgDesc"
         content="Découvrez cette sortie et écoutez les pistes en streaming sur Morgann Music CP.">
-    <meta property="OG:IMAGE" id="metaOgImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
-    <meta property="OG:TYPE" content="music.album">
+    <meta property="og:image" id="metaOgImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
+    <meta property="og:image:alt" id="metaOgImageAlt" content="Pochette de la sortie">
+    <meta property="og:type" content="music.album">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,6 +23,7 @@
     <meta name="twitter:description" id="metaTwitterDesc"
         content="Découvrez cette sortie et écoutez les pistes en streaming sur Morgann Music CP.">
     <meta name="twitter:image" id="metaTwitterImage" content="https://mm-cp.uk/assets/img/icons/sombre.png">
+    <meta name="twitter:image:alt" id="metaTwitterImageAlt" content="Pochette de la sortie">
 
     <!-- Emplacement Schéma.org -->
     <div id="schemaContainer"></div>
@@ -424,6 +426,58 @@
             return `${API_BASE}/api/files/${encodeURIComponent(cleanPath)}`;
         }
 
+        function resolveStaticImageUrl(url) {
+            if (!url || typeof url !== "string") return "";
+            const value = url.trim();
+            if (!value || value.startsWith("data:")) return "";
+
+            if (value.startsWith("http://") || value.startsWith("https://")) {
+                try {
+                    const parsed = new URL(value);
+                    if (parsed.pathname === "/api/proxy-download") {
+                        const directUrl = parsed.searchParams.get("url");
+                        return directUrl ? resolveStaticImageUrl(directUrl) : "";
+                    }
+                } catch (_) { }
+                return value;
+            }
+
+            const cleanPath = value.replace(/^[/]+/, "");
+            if (cleanPath.startsWith("api/files/")) {
+                return `${API_BASE}/${cleanPath}`;
+            }
+            return `${API_BASE}/api/files/${encodeURIComponent(cleanPath)}`;
+        }
+
+        function buildJsonLd(customSchema, defaultSchema, imageValue) {
+            const applyImage = (schema) => {
+                if (Array.isArray(schema)) {
+                    return schema.length > 0 ? schema.map(applyImage) : { ...defaultSchema, image: imageValue };
+                }
+                if (!schema || typeof schema !== "object") {
+                    return { ...defaultSchema, image: imageValue };
+                }
+                const merged = { ...defaultSchema, ...schema, image: imageValue };
+                if (Array.isArray(schema["@graph"])) {
+                    merged["@graph"] = schema["@graph"].map(node => ({
+                        ...(node && typeof node === "object" ? node : {}),
+                        image: imageValue
+                    }));
+                }
+                return merged;
+            };
+
+            if (!customSchema) return { ...defaultSchema, image: imageValue };
+            try {
+                const parsed = typeof customSchema === "string"
+                    ? JSON.parse(customSchema.replace(/<\/?script[^>]*>/gi, "").trim())
+                    : customSchema;
+                return applyImage(parsed);
+            } catch (_) {
+                return { ...defaultSchema, image: imageValue };
+            }
+        }
+
         async function loadReleaseDetails() {
             const headerContainer = document.getElementById("headerSectionContainer");
             if (!releaseId) {
@@ -462,55 +516,45 @@
             const upc = data.upc || data.barcode || "N/A";
 
             const coverUrlRaw = data.coverUrl || data.cover_url || "";
+            const staticCoverUrl = resolveStaticImageUrl(coverUrlRaw);
             const coverUrl = resolveFileUrl(coverUrlRaw);
+            const coverAlt = `Pochette de ${displayTitle} par ${artistName}`;
 
             document.title = `${displayTitle} - ${artistName} | Morgann Music CP`;
             const shareDesc = `Écoutez "${displayTitle}" par ${artistName} sur Morgann Music CP.`;
-            const shareImage = coverUrl || 'https://mm-cp.uk/assets/img/icons/sombre.png';
+            const shareImage = staticCoverUrl || 'https://mm-cp.uk/assets/img/icons/sombre.png';
 
             document.getElementById('metaOgTitle').setAttribute('content', `${displayTitle} - ${artistName}`);
             document.getElementById('metaOgDesc').setAttribute('content', shareDesc);
             document.getElementById('metaOgImage').setAttribute('content', shareImage);
+            document.getElementById('metaOgImageAlt').setAttribute('content', coverAlt);
 
             document.getElementById('metaTwitterTitle').setAttribute('content', `${displayTitle} - ${artistName}`);
             document.getElementById('metaTwitterDesc').setAttribute('content', shareDesc);
             document.getElementById('metaTwitterImage').setAttribute('content', shareImage);
+            document.getElementById('metaTwitterImageAlt').setAttribute('content', coverAlt);
 
             const schemaContainer = document.getElementById('schemaContainer');
             const customSchema = data.schema_json || data.schemaJson;
 
-            if (customSchema && typeof customSchema === 'string') {
-                if (customSchema.includes('<script')) {
-                    schemaContainer.innerHTML = customSchema;
-                } else {
-                    const scriptTag = document.createElement('script');
-                    scriptTag.type = 'application/ld+json';
-                    scriptTag.textContent = customSchema;
-                    schemaContainer.appendChild(scriptTag);
+            const defaultSchema = {
+                "@context": "https://schema.org",
+                "@type": "MusicAlbum",
+                "name": displayTitle,
+                "url": window.location.href,
+                "image": shareImage,
+                "description": shareDesc,
+                "byArtist": {
+                    "@type": "MusicGroup",
+                    "name": artistName
                 }
-            } else if (customSchema && typeof customSchema === 'object') {
-                const scriptTag = document.createElement('script');
-                scriptTag.type = 'application/ld+json';
-                scriptTag.textContent = JSON.stringify(customSchema, null, 2);
-                schemaContainer.appendChild(scriptTag);
-            } else {
-                const defaultSchema = {
-                    "@context": "https://schema.org",
-                    "@type": "MusicAlbum",
-                    "name": displayTitle,
-                    "url": window.location.href,
-                    "image": shareImage,
-                    "description": shareDesc,
-                    "byArtist": {
-                        "@type": "MusicGroup",
-                        "name": artistName
-                    }
-                };
-                const scriptTag = document.createElement('script');
-                scriptTag.type = 'application/ld+json';
-                scriptTag.textContent = JSON.stringify(defaultSchema, null, 2);
-                schemaContainer.appendChild(scriptTag);
-            }
+            };
+            const schema = buildJsonLd(customSchema, defaultSchema, shareImage);
+            schemaContainer.innerHTML = "";
+            const scriptTag = document.createElement('script');
+            scriptTag.type = 'application/ld+json';
+            scriptTag.textContent = JSON.stringify(schema, null, 2);
+            schemaContainer.appendChild(scriptTag);
 
             const animatedCoverRaw = data.animatedCoverUrl || data.animatedCover || data.appleMotion11;
             const animatedCoverUrl = resolveFileUrl(animatedCoverRaw);
@@ -551,8 +595,8 @@
 
             headerContainer.innerHTML = `
                 <div class="banner-wrapper" id="bannerWrapper">
-                    ${coverUrl ? `<img src="${coverUrl}" alt="${title}" class="banner-img" id="releaseCoverImg">` : `<div style="width:100%; height:100%; background:#222;"></div>`}
-                    ${animatedCoverUrl ? `<video src="${animatedCoverUrl}" autoplay loop muted playsinline preload="metadata" class="banner-video"></video>` : ''}
+                    ${staticCoverUrl ? `<img src="${staticCoverUrl}" alt="${coverAlt}" class="banner-img" id="releaseCoverImg">` : `<div style="width:100%; height:100%; background:#222;"></div>`}
+                    ${animatedCoverUrl ? `<video src="${animatedCoverUrl}" poster="${shareImage}" autoplay loop muted playsinline preload="metadata" class="banner-video"></video>` : ''}
                 </div>
                 <div class="banner-overlay">
                     <span class="release-type-badge">${type}</span>
